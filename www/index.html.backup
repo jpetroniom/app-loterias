@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loterica JPX DIGITAL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            margin: -20px -20px 20px -20px;
+            color: white;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: #007bff;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .game-selector {
+            margin-bottom: 20px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+        }
+
+        .stats-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stats-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #495057;
+            text-align: center;
+        }
+
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .number {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .number.hot {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            transform: scale(1.1);
+        }
+
+        .number.warm {
+            background: linear-gradient(135deg, #ffa726, #ff7043);
+        }
+
+        .number.cold {
+            background: linear-gradient(135deg, #42a5f5, #1e88e5);
+        }
+
+        .number.selected {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .generated-game {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .generated-numbers {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .generated-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎰 Loterica JPX DIGITAL</h1>
+            <p>Sua sorte começa aqui - Análise inteligente</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('analyzer')">Analisador</div>
+            <div class="tab" onclick="showTab('generator')">Gerador</div>
+            <div class="tab" onclick="showTab('history')">Histórico</div>
+        </div>
+
+        <!-- Tab Analisador -->
+        <div class="tab-content active" id="analyzer">
+            <div class="game-selector">
+                <select id="gameType" onchange="updateGame()">
+                    <option value="megasena">Mega-Sena (6 de 60)</option>
+                    <option value="quina">Quina (5 de 80)</option>
+                    <option value="lotofacil">Lotofácil (15 de 25)</option>
+                    <option value="lotomania">Lotomania (50 de 100)</option>
+                </select>
+            </div>
+
+            <div class="stats-container">
+                <div class="stats-title">📊 Números mais frequentes</div>
+                <div class="number-grid" id="numberGrid"></div>
+            </div>
+
+            <button class="btn btn-primary" onclick="generateSmartGame()">
+                ✨ Gerar Jogo Inteligente
+            </button>
+
+            <div id="generatedGame"></div>
+        </div>
+
+        <!-- Tab Gerador -->
+        <div class="tab-content" id="generator">
+            <div class="stats-container">
+                <div class="stats-title">🎯 Configurações do Jogo</div>
+                <select id="generatorGameType">
+                    <option value="megasena">Mega-Sena (6 números)</option>
+                    <option value="quina">Quina (5 números)</option>
+                    <option value="lotofacil">Lotofácil (15 números)</option>
+                    <option value="lotomania">Lotomania (50 números)</option>
+                </select>
+            </div>
+
+            <button class="btn btn-success" onclick="generateSmartGame()">
+                ✨ Gerar Jogo Inteligente
+            </button>
+        </div>
+
+        <!-- Tab Histórico -->
+        <div class="tab-content" id="history">
+            <div class="stats-container">
+                <div class="stats-title">📈 Últimos Resultados</div>
+                <p>Em breve: histórico de resultados!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function generateSmartGame() {
+            const numbers = [];
+            while (numbers.length < 6) {
+                const num = Math.floor(Math.random() * 60) + 1;
+                if (!numbers.includes(num)) {
+                    numbers.push(num);
+                }
+            }
+            numbers.sort((a, b) => a - b);
+            
+            document.getElementById('generatedGame').innerHTML = `
+                <div class="generated-game">
+                    <h3>🎯 Jogo Gerado - Mega-Sena</h3>
+                    <div class="generated-numbers">
+                        ${numbers.map(num => `<div class="generated-number">${num.toString().padStart(2, '0')}</div>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateGame() {
+            // Função para atualizar jogo
+        }
+    </script>
+</body>
+</html>
